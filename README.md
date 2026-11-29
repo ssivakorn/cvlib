@@ -1,5 +1,3 @@
-[![Downloads](https://static.pepy.tech/personalized-badge/cvlib?period=total&units=international_system&left_color=grey&right_color=blue&left_text=pip%20installs)](https://pepy.tech/project/cvlib) [![PyPI](https://img.shields.io/pypi/v/cvlib.svg?color=blue)](https://pypi.org/project/cvlib/)
-
 # cvlib
 A simple, high level, easy-to-use open source Computer Vision library for Python.
 
@@ -45,7 +43,7 @@ pip install "opencv-python>=4.5.1,<5" tensorflow
 
 #### Optional
 or you can compile them from source if you want to enable optimizations for your specific hardware for better performance.
-If you are working with GPU, you can install `tensorflow-gpu` package through `pip`. Make sure you have the necessary Nvidia drivers  installed preoperly (CUDA ToolKit, CuDNN etc). 
+If you are working with GPU, you can install `tensorflow-gpu` package through `pip`. Make sure you have the necessary Nvidia drivers  installed preoperly (CUDA ToolKit, CuDNN etc).
 
 If you are not sure, just go with the cpu-only `tensorflow` package.
 
@@ -147,7 +145,7 @@ Checkout `object_detection.py` in `examples` directory for the complete code.
 ```python
 bbox, label, conf = cv.detect_common_objects(img, confidence=0.25, model='yolov4-tiny')
 ```
-Check out the [example](examples/object_detection_webcam.py) to learn more. 
+Check out the [example](examples/object_detection_webcam.py) to learn more.
 
 Other supported models: YOLOv3, YOLOv3-tiny.
 
@@ -190,24 +188,15 @@ frames = cv.get_frames('~/Downloads/demo.mp4', '~/Downloads/demo_frames/')
 cv.animate(frames, '~/Documents/frames.gif')
 ```
 
-## Sponsor
-Developing and maintaining open source projects takes a lot of time and effort. If you are getting value out of this project, consider supporting my work by simply [buying me a coffee](https://buymeacoffee.com/arunponnusamy) (one time or every month).
-
 ## License
 cvlib is released under MIT license.
 
 ## Help
 For bugs and feature requests against the original project, feel free to file a [GitHub issue](https://github.com/arunponnusamy/cvlib/issues) upstream. (Make sure to check whether the issue has been filed already)
 
-For issues specific to this fork's Python 3.13 / OpenCV 5 compatibility fix, file one on [this fork](https://github.com/ssivakorn/cvlib/issues) instead.
-
-For usage related how-to questions, please create a new question on [StackOverflow](https://stackoverflow.com/questions/tagged/cvlib) with the tag `cvlib`.
-
-## Community
-Join the official [Discord Server](https://discord.gg/CHHQJZGWfh) or [GitHub Discussions](https://github.com/arunponnusamy/cvlib/discussions) to talk about all things cvlib.
-
 ## Citation
 If you find cvlib helpful in your work, please cite the following
+
 ```BibTex
 @misc{ar2018cvlib,
   author =       {Arun Ponnusamy},
@@ -217,3 +206,13 @@ If you find cvlib helpful in your work, please cite the following
 }
 ```
 
+If you're specifically referencing this fork's Python 3.13 / OpenCV 5 compatibility patch (not the library itself, which remains Arun Ponnusamy's work), you can additionally cite:
+
+```BibTex
+@misc{sivakorn2026cvlibpy313fix,
+  author =       {Suphannee Sivakorn},
+  title =        {cvlib Python 3.13 / OpenCV 5 compatibility fork},
+  howpublished = {\url{https://github.com/ssivakorn/cvlib}},
+  year =         {2026}
+}
+```
