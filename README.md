@@ -3,18 +3,45 @@
 # cvlib
 A simple, high level, easy-to-use open source Computer Vision library for Python.
 
+## About this fork
+
+This is a fork of [arunponnusamy/cvlib](https://github.com/arunponnusamy/cvlib), the original `cvlib` project, carrying a compatibility fix for **Python 3.13+ and current OpenCV releases**. The upstream package (and the `cvlib` package on PyPI) breaks on a modern setup with:
+
+```
+cv2.error: OpenCV(5.x) ... Darknet importer has been removed. Please use readNet("darknet", ...)
+with ONNX-converted models or use an older OpenCV version. in function 'readNet'
+```
+
+and, separately:
+
+```
+ModuleNotFoundError: No module named 'pkg_resources'
+```
+
+### What was changed (branch `fix/python3.13-opencv5-compat`)
+
+| File | Change | Why |
+|---|---|---|
+| `setup.py` | Added `opencv-python>=4.5.1,<5` to `install_requires` (it previously wasn't pinned, or even listed, even though `cv2` is a hard runtime dependency) | OpenCV 5.x removed the legacy Darknet `.cfg`/`.weights` importer that `object_detection.py` relies on via `cv2.dnn.readNet()`. Every call to `detect_common_objects()` (YOLOv3/v3-tiny/v4/v4-tiny) fails on OpenCV 5.x. 4.5.1–4.14 wheels install fine on Python 3.13 and still load Darknet models correctly — this is an OpenCV-version problem, not a Python-version problem. |
+| `cvlib/face_detection.py` | Removed the `pkg_resources` dependency; the bundled `deploy.prototxt` / `res10_300x300_ssd_iter_140000.caffemodel` are now located via `os.path.dirname(__file__)` instead of `pkg_resources.resource_filename()` | `pkg_resources` is deprecated and being removed from `setuptools`; environments without it (or with a newer `setuptools`) raised `ModuleNotFoundError` on `import cvlib`, since `detect_face` is imported unconditionally in `cvlib/__init__.py`. |
+| `cvlib/utils.py` | `download_file()` now clamps the progress-bar's update value instead of letting it raise | Some servers (e.g. GitHub raw/redirect responses for `yolov3.cfg` / `yolov4.cfg`) report a gzip-compressed `Content-Length` while `requests` transparently decompresses the body, so the real byte count exceeds the estimate the progress bar was sized for. That mismatch raised `ValueError: Value out of range` mid-download, aborting the write and silently leaving a **truncated** `.cfg` file on disk for the next run to fail on. |
+
+All three fixes were verified end-to-end on Python 3.13.18: a clean environment (no cached models, `cvlib`/`opencv-python` freshly installed) was able to download the YOLOv3 and YOLOv4 config/weights, run `detect_common_objects()` and `detect_face()`, with no errors.
+
 ## Installation
 
 ### Installing dependencies
 
 Provided the below python packages are installed, cvlib is completely pip installable.
 
-* OpenCV
+* OpenCV (**pinned to `<5` — see [About this fork](#about-this-fork)**)
 * TensorFlow
 
 If you don't have them already installed, you can install through pip
 
-`pip install opencv-python tensorflow` 
+```
+pip install "opencv-python>=4.5.1,<5" tensorflow
+```
 
 #### Optional
 or you can compile them from source if you want to enable optimizations for your specific hardware for better performance.
@@ -22,24 +49,32 @@ If you are working with GPU, you can install `tensorflow-gpu` package through `p
 
 If you are not sure, just go with the cpu-only `tensorflow` package.
 
-You can also compile OpenCV from source to enable CUDA optimizations for Nvidia GPU.
+You can also compile OpenCV from source to enable CUDA optimizations for Nvidia GPU — just make sure the Darknet importer is still present (OpenCV `<5`, or build an equivalent custom target) since `object_detection.py` depends on it.
 
-### Installing cvlib
+### Installing cvlib (this fork)
 
-`pip install cvlib`
+This fork isn't published on PyPI, so install it straight from GitHub instead of `pip install cvlib`:
 
-To upgrade to the newest version
-`pip install --upgrade cvlib`
+```
+pip install "git+https://github.com/ssivakorn/cvlib.git@fix/python3.13-opencv5-compat"
+```
+
+Once this branch is merged into `main`, you can drop the `@fix/python3.13-opencv5-compat` suffix and just use:
+
+```
+pip install "git+https://github.com/ssivakorn/cvlib.git"
+```
 
 #### Optional
 If you want to build cvlib from source, clone this repository and run the below commands.
 ```
-git clone https://github.com/arunponnusamy/cvlib.git
+git clone https://github.com/ssivakorn/cvlib.git
 cd cvlib
+git checkout fix/python3.13-opencv5-compat
 pip install .
 ```
 
-**Note: Compatability with Python 2.x is not officially tested.**
+**Note: Compatability with Python 2.x is not officially tested. Tested and confirmed working on Python 3.13.**
 
 ## Face detection
 Detecting faces in an image is as simple as just calling the function `detect_face()`. It will return the bounding box corners and corresponding confidence for all the faces detected.
@@ -162,7 +197,9 @@ Developing and maintaining open source projects takes a lot of time and effort. 
 cvlib is released under MIT license.
 
 ## Help
-For bugs and feature requests, feel free to file a [GitHub issue](https://github.com/arunponnusamy/cvlib/issues). (Make sure to check whether the issue has been filed already) 
+For bugs and feature requests against the original project, feel free to file a [GitHub issue](https://github.com/arunponnusamy/cvlib/issues) upstream. (Make sure to check whether the issue has been filed already)
+
+For issues specific to this fork's Python 3.13 / OpenCV 5 compatibility fix, file one on [this fork](https://github.com/ssivakorn/cvlib/issues) instead.
 
 For usage related how-to questions, please create a new question on [StackOverflow](https://stackoverflow.com/questions/tagged/cvlib) with the tag `cvlib`.
 
