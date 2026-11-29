@@ -5,12 +5,13 @@
 import cv2
 import numpy as np
 import os
-from pkg_resources import resource_filename, Requirement
 
 is_initialized = False
 prototxt = None
 caffemodel = None
 net = None
+
+_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
 
 def detect_face(image, threshold=0.5, enable_gpu=False):
     
@@ -25,10 +26,8 @@ def detect_face(image, threshold=0.5, enable_gpu=False):
     if not is_initialized:
 
         # access resource files inside package
-        prototxt = resource_filename(Requirement.parse('cvlib'),
-                                                   'cvlib' + os.path.sep + 'data' + os.path.sep + 'deploy.prototxt')
-        caffemodel = resource_filename(Requirement.parse('cvlib'),
-                                                'cvlib' + os.path.sep + 'data' + os.path.sep + 'res10_300x300_ssd_iter_140000.caffemodel')
+        prototxt = os.path.join(_DATA_DIR, 'deploy.prototxt')
+        caffemodel = os.path.join(_DATA_DIR, 'res10_300x300_ssd_iter_140000.caffemodel')
         
         # read pre-trained wieights
         net = cv2.dnn.readNetFromCaffe(prototxt, caffemodel)

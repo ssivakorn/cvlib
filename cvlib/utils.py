@@ -39,7 +39,10 @@ def download_file(url, file_name, dest_dir):
     with open(full_path_to_file, 'wb') as file:
         for chunk in  r.iter_content(chunk_size=chunk_size):
             file.write(chunk)
-            bar.update(count)
+            # Content-Length can under-report the decompressed size (e.g. gzip'd
+            # responses from GitHub), so clamp instead of letting progressbar
+            # raise ValueError and abort the download with a truncated file.
+            bar.update(min(count, num_bars))
             count +=1
 
     return full_path_to_file
