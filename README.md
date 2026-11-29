@@ -24,7 +24,7 @@ ModuleNotFoundError: No module named 'pkg_resources'
 | `cvlib/face_detection.py` | Removed the `pkg_resources` dependency; the bundled `deploy.prototxt` / `res10_300x300_ssd_iter_140000.caffemodel` are now located via `os.path.dirname(__file__)` instead of `pkg_resources.resource_filename()` | `pkg_resources` is deprecated and being removed from `setuptools`; environments without it (or with a newer `setuptools`) raised `ModuleNotFoundError` on `import cvlib`, since `detect_face` is imported unconditionally in `cvlib/__init__.py`. |
 | `cvlib/utils.py` | `download_file()` now clamps the progress-bar's update value instead of letting it raise | Some servers (e.g. GitHub raw/redirect responses for `yolov3.cfg` / `yolov4.cfg`) report a gzip-compressed `Content-Length` while `requests` transparently decompresses the body, so the real byte count exceeds the estimate the progress bar was sized for. That mismatch raised `ValueError: Value out of range` mid-download, aborting the write and silently leaving a **truncated** `.cfg` file on disk for the next run to fail on. |
 
-All three fixes were verified end-to-end on Python 3.13.18: a clean environment (no cached models, `cvlib`/`opencv-python` freshly installed) was able to download the YOLOv3 and YOLOv4 config/weights, run `detect_common_objects()` and `detect_face()`, with no errors.
+All three fixes were verified end-to-end on Python 3.13.18 and Python 3.14.10: a clean environment (no cached models, `cvlib`/`opencv-python` freshly installed) was able to download the YOLOv3 and YOLOv4 config/weights, run `detect_common_objects()` and `detect_face()`, with no errors, on both versions.
 
 ## Installation
 
@@ -72,7 +72,7 @@ git checkout fix/python3.13-opencv5-compat
 pip install .
 ```
 
-**Note: Compatability with Python 2.x is not officially tested. Tested and confirmed working on Python 3.13.**
+**Note: Compatability with Python 2.x is not officially tested. Tested and confirmed working on Python 3.13 and Python 3.14.**
 
 ## Face detection
 Detecting faces in an image is as simple as just calling the function `detect_face()`. It will return the bounding box corners and corresponding confidence for all the faces detected.
